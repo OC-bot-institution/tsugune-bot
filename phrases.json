@@ -82,6 +82,11 @@
             "keys": ["稚内"],
             "replies": ["稚内に輪っかない"],
             "probability": 0.5
+        },
+        {
+            "keys": ["ひょこ"],
+            "replies": ["🐤","🐥","🐣"],
+            "probability": 0.8
         }
     ],
     "endswith": [
