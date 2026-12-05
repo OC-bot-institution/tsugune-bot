@@ -78,7 +78,7 @@ async def gurahamu_message():
         TARGET_USER_ID = 507774634045866004
         user = await bot.fetch_user(TARGET_USER_ID)
         phrase = random.choice(dm)
-        await user.send(phrase)
+        # await user.send(phrase)
         wait_seconds = 60*60*24
         await asyncio.sleep(wait_seconds)
         
