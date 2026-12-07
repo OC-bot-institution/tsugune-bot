@@ -77,29 +77,34 @@ def create_ustx(
     }
 
     # 音符の初期設定
+    prev_moji = ""
     for i_moji, char in enumerate(lyrics):
         if char.isspace():
             continue
 
-        a = "あかさたなはまやらわがざだばぱ"
+        a_moji = "あかさたなはまやらわがざだばぱ"
         i_moji = "いきしちにひみりぎじぢびぴ"
-        u = "うくすつぬふむゆるぐずづぶぷ"
-        e = "えけせてねへめれげぜでべぺ"
-        o = "おこそとのほもよろをごぞどぼぽ"
+        u_moji = "うくすつぬふむゆるぐずづぶぷ"
+        e_moji = "えけせてねへめれげぜでべぺ"
+        o_moji = "おこそとのほもよろをごぞどぼぽ"
+        n_moji = "ん"
 
         moji = ""
-        if char in a:
+        if prev_moji in a_moji:
             moji = "a "+char
-        elif char in i_moji:
+        elif prev_moji in i_moji:
             moji = "i "+char
-        elif char in u:
+        elif prev_moji in u_moji:
             moji = "u "+char
-        elif char in e:
+        elif prev_moji in e_moji:
             moji = "e "+char
-        elif char in o:
+        elif prev_moji in o_moji:
             moji = "o "+char
+        elif prev_moji in n_moji:
+            moji = "n "+char
         else:
-            moji = char
+            moji = "- "+char
+        prev_moji = char
 
         note = {
             "position": len(project["voice_parts"][0]["notes"])
@@ -150,7 +155,7 @@ def synthesize(lyrics, output="output.wav"):
         output_path=str(ustx_path),
         tone=60,
         note_length=480,
-        bpm=240,
+        bpm=250,
     )
 
     subprocess.run(
