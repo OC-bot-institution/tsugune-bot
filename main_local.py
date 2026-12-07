@@ -5,19 +5,16 @@ from dotenv import load_dotenv
 from discord.ext import commands
 import asyncio
 
-import logging
-logging.basicConfig(level=logging.INFO)
+
+from generateUSTX import synthesize
 
 load_dotenv()
-api_key = os.getenv("API_KEY_TEST")
+api_key = os.getenv("YOISAME")
 
 
 # インテントの生成
 intents = discord.Intents.default()
 intents.message_content = True
-
-intents.message_content = True
-intents.voice_states = True
 
 bot = commands.Bot(command_prefix="!",intents=intents)
 
@@ -42,8 +39,8 @@ async def vc_command(command, message):
     # VCに参加
     if command == "join":
         try:
-            #channel_id = int(message.strip())
-            channel_id = 1534055479049981976
+            channel_id = int(message.strip())
+            #channel_id = 1534055479049981976
             channel = bot.get_channel(channel_id)
 
             if channel is None:
@@ -69,31 +66,114 @@ async def vc_command(command, message):
     # 音声ファイルを再生
     if command == "speak":
         try:
-            file_path = "sounds/test.mp3"
-            file_path = message.strip()
-
             if voice_client is None or not voice_client.is_connected():
                 print("VCに接続していません")
                 return
+
+            file_path = "sounds/aaa.mp3"
+
+            print(f"音声を生成中: {message}")
+
+            # 音声合成を別スレッドで実行
+            await asyncio.to_thread(synthesize, message, file_path)
+
+            file_path = "sounds/aaa_Track1.wav"
 
             if not os.path.isfile(file_path):
                 print("音声ファイルが見つかりません:", file_path)
                 return
 
+            # すでに再生中なら停止
             if voice_client.is_playing():
                 voice_client.stop()
 
-            # 新しい音声ソースを作成
+            # 音声ファイルを再生
             source = discord.FFmpegPCMAudio(file_path)
-            print("再生開始")
-            voice_client.play(source)
 
+            print("再生開始")
+            voice_client.play(
+                source,
+                after=lambda error: print(
+                    f"再生終了: {error}" if error else "再生終了"
+                )
+            )
 
         except Exception as e:
             print("再生エラー:", repr(e))
 
         return
 
+    if command == "sound":
+        try:
+            if voice_client is None or not voice_client.is_connected():
+                print("VCに接続していません")
+                return
+
+            file_path = message
+
+            if not os.path.isfile(file_path):
+                print("音声ファイルが見つかりません:", file_path)
+                return
+
+            # すでに再生中なら停止
+            if voice_client.is_playing():
+                voice_client.stop()
+
+            # 音声ファイルを再生
+            source = discord.FFmpegPCMAudio(file_path)
+
+            print("再生開始")
+            voice_client.play(
+                source,
+                after=lambda error: print(
+                    f"再生終了: {error}" if error else "再生終了"
+                )
+            )
+
+        except Exception as e:
+            print("再生エラー:", repr(e))
+
+        return
+    
+    if command == "test":
+        try:
+            if voice_client is None or not voice_client.is_connected():
+                print("VCに接続していません")
+                return
+
+            file_path = "sounds/aaa.mp3"
+
+            print(f"音声を生成中: {message}")
+
+            # 音声合成を別スレッドで実行
+            await asyncio.to_thread(synthesize, message, file_path)
+
+            file_path = "aaa_Track1.wav"
+
+            if not os.path.isfile(file_path):
+                print("音声ファイルが見つかりません:", file_path)
+                return
+
+            # すでに再生中なら停止
+            if voice_client.is_playing():
+                voice_client.stop()
+
+            # 音声ファイルを再生
+            source = discord.FFmpegPCMAudio(file_path)
+
+            print("再生開始")
+            # voice_client.play(
+            #     source,
+            #     after=lambda error: print(
+            #         f"再生終了: {error}" if error else "再生終了"
+            #     )
+            # )
+
+        except Exception as e:
+            print("再生エラー:", repr(e))
+
+        return
+    
     # 再生停止
     if command == "stop":
         if voice_client and voice_client.is_playing():
@@ -152,13 +232,7 @@ async def console_loop():
             command = text
             message = ""
         command = command.lower()
-        if command == "join":
-            await vc_command(command,message)
-        elif command == "speak":
-            await vc_command(command,message)
-        elif command == "stop":
-            await vc_command(command,message)
-        elif command == "leave":
+        if command in ["join","speak","leave","test","sound"]:
             await vc_command(command,message)
         elif command == "send":
             await send_message_command(message)
