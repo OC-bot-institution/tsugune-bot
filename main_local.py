@@ -5,51 +5,163 @@ from dotenv import load_dotenv
 from discord.ext import commands
 import asyncio
 
-
+import logging
+logging.basicConfig(level=logging.INFO)
 
 load_dotenv()
-api_key = os.getenv("API_KEY")
+api_key = os.getenv("API_KEY_TEST")
 
 
 # インテントの生成
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(
-    command_prefix="!",
-    intents=intents
-)
+intents.message_content = True
+intents.voice_states = True
 
+bot = commands.Bot(command_prefix="!",intents=intents)
+
+
+# 現在接続しているボイスクライアント
+voice_client = None
+
+console_task = None
 # discordと接続した時に呼ばれる
 @bot.event
 async def on_ready():
+    global console_task
     await bot.tree.sync()
-
-    bot.loop.create_task(console_loop())
+    if console_task is None or console_task.done():
+        console_task = asyncio.create_task(console_loop())
 
     print(f"ログインしました: {bot.user}")
 
 
+async def vc_command(command, message):
+    global voice_client
+    # VCに参加
+    if command == "join":
+        try:
+            #channel_id = int(message.strip())
+            channel_id = 1534055479049981976
+            channel = bot.get_channel(channel_id)
+
+            if channel is None:
+                channel = await bot.fetch_channel(channel_id)
+
+            if not isinstance(channel, discord.VoiceChannel):
+                print("ボイスチャンネルではありません")
+                return
+
+            if voice_client and voice_client.is_connected():
+                await voice_client.move_to(channel)
+            else:
+                voice_client = await channel.connect()
+
+        except ValueError:
+            print("使用方法: join <チャンネルID>")
+
+        except discord.DiscordException as e:
+            print("VC接続エラー:", e)
+
+        return
+
+    # 音声ファイルを再生
+    if command == "speak":
+        try:
+            file_path = "sounds/test.mp3"
+            file_path = message.strip()
+
+            if voice_client is None or not voice_client.is_connected():
+                print("VCに接続していません")
+                return
+
+            if not os.path.isfile(file_path):
+                print("音声ファイルが見つかりません:", file_path)
+                return
+
+            if voice_client.is_playing():
+                voice_client.stop()
+
+            # 新しい音声ソースを作成
+            source = discord.FFmpegPCMAudio(file_path)
+            print("再生開始")
+            voice_client.play(source)
+
+
+        except Exception as e:
+            print("再生エラー:", repr(e))
+
+        return
+
+    # 再生停止
+    if command == "stop":
+        if voice_client and voice_client.is_playing():
+            voice_client.stop()
+            print("再生を停止しました")
+        else:
+            print("現在再生していません")
+
+        return
+
+    # VCから退出
+    if command == "leave":
+        if voice_client and voice_client.is_connected():
+            await voice_client.disconnect()
+            voice_client = None
+            print("VCから退出しました")
+        else:
+            print("VCに接続していません")
+
+        return
+
+
+async def send_message_command(text):
+    try:
+        channel_id, message = text.split(maxsplit=1)
+        channel_id = int(channel_id)
+
+        channel = bot.get_channel(channel_id)
+
+        if channel is None:
+            print("チャンネルが見つかりません")
+            return
+
+        await channel.send(message)
+        print(f"メッセージを送信しました: {message}")
+
+    except ValueError:
+        # チャンネルIDとメッセージが分割できない場合は無視
+        return
+
+    except Exception as e:
+        print("エラー:", e)
+
+
+
+
 async def console_loop():
+    global voice_client
     await bot.wait_until_ready()
 
     while True:
         text = await asyncio.to_thread(input, ">>> ")
-
         try:
-            channel_id, message = text.split(maxsplit=1)
-            channel_id = int(channel_id)
-
-            channel = bot.get_channel(channel_id)
-
-            if channel is None:
-                print("チャンネルが見つかりません")
-                continue
-
-            await channel.send(message)
-
-        except Exception as e:
-            print("エラー:", e)
+            command, message = text.split(maxsplit=1)
+        except ValueError:
+            command = text
+            message = ""
+        command = command.lower()
+        if command == "join":
+            await vc_command(command,message)
+        elif command == "speak":
+            await vc_command(command,message)
+        elif command == "stop":
+            await vc_command(command,message)
+        elif command == "leave":
+            await vc_command(command,message)
+        elif command == "send":
+            await send_message_command(message)
 
 # クライアントの実行
 bot.run(api_key)
