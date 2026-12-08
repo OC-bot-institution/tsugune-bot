@@ -27,18 +27,14 @@ def to_dict(text):
     read_list = []
     prefix_list = []
     length_list = []
-    pitch_list = []
 
-    v_count = 0
     first_flag = True
     for char in text:
         # 最初の一回は空白にしよう
         if first_flag:
-            read_list.append("-")
+            read_list.append("R")
             prefix_list.append("-")
             length_list.append(1)
-            pitch_list.append(1)
-            v_count += 1
             first_flag = False
         # 伸ばし棒だったら2個分なので変更
         if char =="ー":
@@ -52,11 +48,10 @@ def to_dict(text):
 
         # これはどうしようかな
         elif char == "っ":
-            read_list.append(" ")
-            prefix_list.append(" ")
+            read_list.append("R")
+            prefix_list.append("-")
             length_list.append(1)
             prev_moji = " "
-            v_count+=1
             continue
             
         # 普通のやつだったら追加
@@ -79,17 +74,11 @@ def to_dict(text):
             prefix = "-"
         prefix_list.append(prefix)
         prev_moji = char
-        v_count += 1
-        
         
     return {
-        "v_count": v_count,
+        "v_count": len(read_list),
         "word": text,
         "read": read_list,
         "prefix": prefix_list,
-        "length": length_list,
-        "pitch": pitch_list
+        "length": length_list
     }
-
-print(to_dict("よっしゃーあ"))
-#print(to_hiragana(result))

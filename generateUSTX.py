@@ -1,7 +1,6 @@
 
 from ruamel.yaml import YAML
 from pathlib import Path
-import copy
 import subprocess
 
 def create_ustx(
@@ -80,11 +79,15 @@ def create_ustx(
     position = 0
     for i in range(lyrics["v_count"]):
         duration = speed*lyrics["length"][i]
+        if lyrics["read"][i] == "-":
+            lyric = "R"
+        else:
+            lyric = lyrics["prefix"][i] + " " + lyrics["read"][i]
         note = {
             "position": position,
             "duration": duration,
             "tone": tone,
-            "lyric": lyrics["read"][i],
+            "lyric": lyric,
             "pitch": {
                 "data": [
                     {"x": -40, "y": 0, "shape": "io"},
@@ -126,7 +129,7 @@ def synthesize(lyrics, output="output.wav"):
         lyrics=lyrics,
         output_path=str(ustx_path),
         tone=60,
-        note_length=480,
+        speed=480,
         bpm=250,
     )
 
