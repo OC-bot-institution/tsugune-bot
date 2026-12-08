@@ -7,9 +7,10 @@ import asyncio
 
 
 from generateUSTX import synthesize
+from generate_readlist import to_dict,to_hiragana
 
 load_dotenv()
-api_key = os.getenv("YOISAME")
+api_key = os.getenv("API_KEY")
 
 
 # インテントの生成
@@ -73,9 +74,13 @@ async def vc_command(command, message):
             file_path = "sounds/output.mp3"
 
             print(f"音声を生成中: {message}")
+            hiragana = to_hiragana(message)
+            di = to_dict(hiragana)
+            #tone = 66
+            tone = 60
 
             # 音声合成を別スレッドで実行
-            await asyncio.to_thread(synthesize, message, file_path)
+            await asyncio.to_thread(synthesize, di, file_path, tone)
 
             file_path = "sounds/output_Track1.wav"
 

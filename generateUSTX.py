@@ -9,7 +9,7 @@ def create_ustx(
     speed: int=480,
     tone: int = 60,
     bpm: int = 120,
-    singer: str = "宵雨らいな",
+    singer: str = "償音ハム",
 ):
     yaml = YAML()
     yaml.preserve_quotes = True
@@ -122,15 +122,15 @@ def create_ustx(
     print(f"USTX generated: {output_path}")
 
 
-def synthesize(lyrics, output="output.wav"):
+def synthesize(lyrics, output="output.wav", tone=72):
     ustx_path = Path("temp.ustx")
 
     create_ustx(
         lyrics=lyrics,
         output_path=str(ustx_path),
-        tone=60,
+        tone=tone,
         speed=480,
-        bpm=250,
+        bpm=380,
     )
 
     subprocess.run(
