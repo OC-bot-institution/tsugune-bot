@@ -70,14 +70,14 @@ async def vc_command(command, message):
                 print("VCに接続していません")
                 return
 
-            file_path = "sounds/aaa.mp3"
+            file_path = "sounds/output.mp3"
 
             print(f"音声を生成中: {message}")
 
             # 音声合成を別スレッドで実行
             await asyncio.to_thread(synthesize, message, file_path)
 
-            file_path = "sounds/aaa_Track1.wav"
+            file_path = "sounds/output_Track1.wav"
 
             if not os.path.isfile(file_path):
                 print("音声ファイルが見つかりません:", file_path)
@@ -129,45 +129,6 @@ async def vc_command(command, message):
                     f"再生終了: {error}" if error else "再生終了"
                 )
             )
-
-        except Exception as e:
-            print("再生エラー:", repr(e))
-
-        return
-    
-    if command == "test":
-        try:
-            if voice_client is None or not voice_client.is_connected():
-                print("VCに接続していません")
-                return
-
-            file_path = "sounds/aaa.mp3"
-
-            print(f"音声を生成中: {message}")
-
-            # 音声合成を別スレッドで実行
-            await asyncio.to_thread(synthesize, message, file_path)
-
-            file_path = "aaa_Track1.wav"
-
-            if not os.path.isfile(file_path):
-                print("音声ファイルが見つかりません:", file_path)
-                return
-
-            # すでに再生中なら停止
-            if voice_client.is_playing():
-                voice_client.stop()
-
-            # 音声ファイルを再生
-            source = discord.FFmpegPCMAudio(file_path)
-
-            print("再生開始")
-            # voice_client.play(
-            #     source,
-            #     after=lambda error: print(
-            #         f"再生終了: {error}" if error else "再生終了"
-            #     )
-            # )
 
         except Exception as e:
             print("再生エラー:", repr(e))

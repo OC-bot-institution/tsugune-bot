@@ -5,9 +5,9 @@ import copy
 import subprocess
 
 def create_ustx(
-    lyrics: str,
+    lyrics: dict,
     output_path: str = "output.ustx",
-    note_length: int = 480,
+    speed: int=480,
     tone: int = 60,
     bpm: int = 120,
     singer: str = "宵雨らいな",
@@ -77,41 +77,14 @@ def create_ustx(
     }
 
     # 音符の初期設定
-    prev_moji = ""
-    for i_moji, char in enumerate(lyrics):
-        if char.isspace():
-            continue
-
-        a_moji = "あかさたなはまやらわがざだばぱ"
-        i_moji = "いきしちにひみりぎじぢびぴ"
-        u_moji = "うくすつぬふむゆるぐずづぶぷ"
-        e_moji = "えけせてねへめれげぜでべぺ"
-        o_moji = "おこそとのほもよろをごぞどぼぽ"
-        n_moji = "ん"
-
-        moji = ""
-        if prev_moji in a_moji:
-            moji = "a "+char
-        elif prev_moji in i_moji:
-            moji = "i "+char
-        elif prev_moji in u_moji:
-            moji = "u "+char
-        elif prev_moji in e_moji:
-            moji = "e "+char
-        elif prev_moji in o_moji:
-            moji = "o "+char
-        elif prev_moji in n_moji:
-            moji = "n "+char
-        else:
-            moji = "- "+char
-        prev_moji = char
-
+    position = 0
+    for i in range(lyrics["v_count"]):
+        duration = speed*lyrics["length"][i]
         note = {
-            "position": len(project["voice_parts"][0]["notes"])
-                        * note_length,
-            "duration": note_length,
+            "position": position,
+            "duration": duration,
             "tone": tone,
-            "lyric": moji,
+            "lyric": lyrics["read"][i],
             "pitch": {
                 "data": [
                     {"x": -40, "y": 0, "shape": "io"},
@@ -134,11 +107,10 @@ def create_ustx(
         }
 
         project["voice_parts"][0]["notes"].append(note)
+        position += duration
 
     # パート全体の長さ
-    project["voice_parts"][0]["duration"] = (
-        len(project["voice_parts"][0]["notes"]) * note_length
-    )
+    project["voice_parts"][0]["duration"] = position
 
     # YAML出力
     with open(output_path, "w", encoding="utf-8") as f:
@@ -166,7 +138,3 @@ def synthesize(lyrics, output="output.wav"):
         ],
         check=True,
     )
-
-
-
-# synthesize("こんにちは")
